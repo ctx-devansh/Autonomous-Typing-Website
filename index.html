@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script>
     // Before first paint: enable scroll-reveal styles and apply the saved light/dark mode.
     document.documentElement.classList.add("js");
@@ -80,7 +80,7 @@
         <p class="eyebrow"><span class="dot"></span>CS580 Intelligent Robotics · Final Project · Fall 2026</p>
         <h1 class="hero-title">Autonomous<br><em>Typing Arm.</em></h1>
         <p class="hero-sub">
-          <span class="todo">One or two lines: what the robot does, e.g. "A UR5e arm on a Mars rover that finds a keyboard with its camera and types on it, end to end, in Webots."</span>
+          A UR5e arm on a Mars rover that finds a keyboard with its camera, maps every letter key, and types on it, end to end, in Webots.
         </p>
 
         <div class="hero-actions">
@@ -129,11 +129,11 @@
         <h2 class="display">A rover arm that<br><em>reads the keyboard first.</em></h2>
         <div class="split-body">
           <p class="lead">
-            <span class="todo">Abstract (one paragraph). Cover: the University Rover Challenge task of typing on a keyboard with a rover-mounted arm; what the system does (camera finds the keyboard, maps every key, arm presses a sequence of keys); the main techniques (perception, kinematics, planning/control, estimation); and the headline result, e.g. "types N-key words with X% of presses landing on the correct key".</span>
+            One task at the University Rover Challenge is to type on a keyboard with the rover's robot arm. We built that task in Webots: a UR5e arm mounted on the Sojourner rover finds a keyboard with a front camera, maps all 26 letter keys into the world frame, and presses a word one key at a time. Perception uses a Sobel edge filter and solvePnP to recover the keyboard's pose from its outline; estimation fuses 15 camera frames into one outlier-free snapshot while the arm is out of view; a press state machine with cubic time scaling plans each stroke; and a Newton–Raphson inverse kinematics solver turns the stylus targets into joint angles. In simulation the arm types the word “ROBO” end to end from a single camera snapshot. <span class="todo">Headline number, e.g. “X% of presses land on the correct key, with a mean key position error of Y mm.”</span>
           </p>
           <h3 class="kicker">Motivation and setting</h3>
           <p>
-            <span class="todo">Why this task matters (URC keyboard task, precise end-effector placement on a base that moves) and why this platform (the Webots Sojourner world resembles Mars; the UR5e kinematics come from Homework 2).</span>
+            Our team, Wisconsin Robotics, is building a Mars rover for the University Rover Challenge, where one task is to type on a keyboard with the arm. It is a demanding manipulation problem: keys are about 24 mm apart, so the stylus has to land within roughly a centimetre, and it has to do so from a base that rocks on its suspension whenever the arm moves. We used the Sojourner sample world in Webots because its terrain resembles Mars and the rover can carry an arm directly, and the UR5e because its forward kinematics were already derived and tested in Homework 2.
           </p>
         </div>
       </div>
@@ -156,19 +156,16 @@
         <div class="video-copy">
           <p class="eyebrow eyebrow-dark"><span class="dot"></span>A short demo</p>
           <h2 class="display display-sm">Watch the arm<br><em>type a word.</em></h2>
-          <p><span class="todo">Caption: which word is typed, and whether the clip is real time or sped up.</span></p>
+          <p>The arm types “ROBO”. This is a screen recording of the controller dashboard: the mast camera's overview, the Sobel edge image, the detected keyboard with every mapped key projected back onto it, and the wrist camera. The simulation runs slower than real time here because it renders all of its cameras.</p>
           <button class="play" type="button" data-play="demo-video">
             <span class="play-icon" aria-hidden="true">▶</span>
-            <span><strong>Play demo</strong><small><span class="todo">0:00</span> min</small></span>
+            <span><strong>Play demo</strong><small>1:06 min</small></span>
           </button>
         </div>
         <div class="video-frame">
-          <div class="placeholder"><span>Demo video: replace this box with the &lt;video&gt; element below</span></div>
-          <!--
           <video id="demo-video" controls muted playsinline preload="metadata" poster="assets/img/demo-poster.jpg">
             <source src="assets/video/demo.mp4" type="video/mp4">
           </video>
-          -->
         </div>
       </div>
     </div>
@@ -186,7 +183,7 @@
         <p class="aside">From pixels to key presses, in eight stages.</p>
       </div>
       <h2 class="display reveal">Perception feeds<br><em>kinematics.</em></h2>
-      <p class="intro reveal"><span class="todo">Short intro naming the course topics used (perception, kinematics, planning/control, estimation) and how they connect.</span></p>
+      <p class="intro reveal">The system uses four course topics in a chain. <strong>Perception</strong> finds the keyboard in the front camera image and recovers its pose. <strong>Estimation</strong> combines many of those noisy poses into one trusted snapshot of every key. <strong>Planning and control</strong> turns each key into a timed approach, press and release. <strong>Kinematics</strong> converts every stylus target into UR5e joint angles, 62.5 times per second (Webots' 16 ms step).</p>
 
       <!-- System pipeline: matches the controllers in the simulation repo as of
            the "Added typing" commit. Update it if the code changes. -->
@@ -197,11 +194,11 @@
           <li><span class="stage">Corner detection</span><span class="detail">Four ordered corners</span></li>
           <li><span class="stage">solvePnP</span><span class="detail">Keyboard pose in the camera frame</span></li>
           <li><span class="stage">Key map</span><span class="detail">Every key in the world frame</span></li>
-          <li><span class="stage">Snapshot lock</span><span class="detail">Median of poses taken at rest</span></li>
+          <li><span class="stage">Snapshot lock</span><span class="detail">Median of 15 frames taken at rest</span></li>
           <li><span class="stage">Press state machine</span><span class="detail">Approach, press, release</span></li>
           <li><span class="stage">Newton–Raphson IK</span><span class="detail">Joint targets for the UR5e</span></li>
         </ol>
-        <figcaption>Figure 1. Perception-to-motion pipeline. <span class="todo">Check the stage names against the final code.</span></figcaption>
+        <figcaption>Figure 1. Perception-to-motion pipeline, as implemented in the <code>sojourner_py</code> (stages 1–5) and <code>ur5e_controller</code> (stages 6–8) controllers.</figcaption>
       </figure>
 
       <div class="methods">
@@ -212,15 +209,15 @@
           <span class="method-num">01</span>
           <h3 class="method-title">Perception: locating the keyboard</h3>
           <div class="method-body">
-            <p><span class="todo">Edge detection with the Sobel filter, how the four corners are found and ordered, and how the pose comes from solvePnP using the keyboard's known dimensions and the camera matrix built from the camera's field of view.</span></p>
+            <p>The front camera (1280×720, 1.4 rad field of view) sits on the rover's nose, 0.32 m ahead of its centre and pitched up 0.5 rad toward the keyboard. Each frame is converted to grayscale, smoothed with a 5×5 Gaussian, and filtered with 3×3 Sobel kernels in x and y. The gradient magnitude is thresholded with Otsu's method, and a morphological close and dilation join the keyboard's outline into one contour. Among the external contours covering at least 8% of the image, we keep the one that best matches the keyboard's 0.448 × 0.180 m aspect ratio, reduce it to four corners (a polygon fit, or a rotated rectangle as a fallback), and order them top-left, top-right, bottom-right, bottom-left by angle around their centroid. solvePnP then matches those corners to the keyboard's real dimensions, using a pinhole camera matrix built from the Webots field of view, $f = \tfrac{W}{2\tan(\mathrm{FOV}/2)}$, with no lens distortion. Poses that place the keyboard behind the camera are rejected.</p>
             <div class="grid-2">
               <figure class="media">
-                <div class="placeholder ratio-16x9"><span>Sobel edge image</span></div>
-                <figcaption><span class="todo">Figure 2a caption.</span></figcaption>
+                <img src="assets/img/sobel-edges.png" alt="Thresholded Sobel edge image showing the keyboard outline and key legends" loading="lazy">
+                <figcaption>Figure 2a. Thresholded and closed Sobel edges from the front camera. The keyboard outline is the largest contour with the right aspect ratio.</figcaption>
               </figure>
               <figure class="media">
-                <div class="placeholder ratio-16x9"><span>Detected corners + projected key map</span></div>
-                <figcaption><span class="todo">Figure 2b caption.</span></figcaption>
+                <img src="assets/img/keyboard-detection.jpg" alt="Front camera view with the detected keyboard outline in green, labelled corners, and a dot on each letter key" loading="lazy">
+                <figcaption>Figure 2b. Detected corners (TL, TR, BR, BL) and all 26 letter keys projected back into the image from the estimated pose. Each dot should sit on its keycap.</figcaption>
               </figure>
             </div>
           </div>
@@ -230,7 +227,7 @@
           <span class="method-num">02</span>
           <h3 class="method-title">Key map</h3>
           <div class="method-body">
-            <p><span class="todo">How each key's 3D position is built: a standard ANSI tenkeyless layout in the keyboard frame, fitted to a few measured keys, then transformed to the world frame with the camera's pose on the rover.</span></p>
+            <p>Rather than detecting each key, we place the 26 letter keys from a standard ANSI layout in the keyboard frame (origin at the bottom-left corner, 23.7 mm between key centres, 25 mm between rows, key tops 5 mm above the plate). Seven keys (W, E, R, D, F, C and V) were measured on the model by jogging the stylus onto them; each row takes its height and its stagger offset from those measurements, so the fitted layout passes through every measured key. With the solvePnP pose, every key is mapped from the keyboard frame to the camera frame, from OpenCV's camera axes (x right, y down, z forward) to Webots' (x forward, y left, z up), and finally to the world using the rover's pose and the camera's fixed mount. The keyboard's normal comes along the same chain, so the arm also knows which way the keys face.</p>
           </div>
         </article>
 
@@ -241,7 +238,7 @@
           <span class="method-num">03</span>
           <h3 class="method-title">Kinematics: Newton–Raphson IK</h3>
           <div class="method-body">
-            <p><span class="todo">Forward kinematics from the UR5e DH transforms, the stylus tool offset, the pose error, and the iteration. Mention the singular all-zero start and how the rest pose avoids it.</span></p>
+            <p>Forward kinematics chains the six UR5e Denavit–Hartenberg transforms from Homework 2 ($d_1 = 0.1625$, $a_2 = 0.425$, $a_3 = 0.3922$, $d_4 = 0.1333$, $d_5 = 0.0997$, $d_6 = 0.0996$ m), plus a fixed 0.09 m offset along the flange's −z axis to the stylus tip (an 8 cm shaft and a 1 cm tip). The pose error stacks the position difference with the orientation error written as a rotation vector, and the geometric Jacobian of the tip is built from each joint's axis and position. Every control step runs up to 10 Newton–Raphson iterations, stopping when the error norm drops below $10^{-5}$, and seeds the search with the previous step's joint angles. The all-zero configuration is singular for the UR5e, so the arm always starts from a bent rest pose; at startup a self-check compares the forward-kinematics tip at rest with the simulated fingertip to catch frame mistakes.</p>
             <div class="equation">
               $$\mathbf{e} = \begin{bmatrix} \mathbf{p}_d - \mathbf{p}(\mathbf{q}) \\ \log\!\left(R_d R(\mathbf{q})^{\top}\right)^{\vee} \end{bmatrix},
                 \qquad \mathbf{q}_{k+1} = \mathbf{q}_k + J(\mathbf{q}_k)^{-1}\,\mathbf{e}$$
@@ -257,7 +254,7 @@
           <span class="method-num">04</span>
           <h3 class="method-title">Planning &amp; control: the typing state machine</h3>
           <div class="method-body">
-            <p><span class="todo">The per-key state machine, the stand-off point along the keyboard normal, the press depth, and the time scaling, for example cubic $s(\tau) = 3\tau^2 - 2\tau^3$.</span></p>
+            <p>Each key runs four phases. <strong>Approach</strong> moves the stylus to a stand-off point 5 cm out from the key along the keyboard normal (3 s for the first key, coming from rest, and 1 s for the rest). <strong>Press</strong> drives the tip 4 mm past the key surface in 0.3 s, <strong>hold</strong> keeps it there for 0.1 s, and <strong>release</strong> backs out to the stand-off point in 0.3 s; the next key's approach starts from there. The stylus is aimed along the keyboard normal, with its other axes chosen from the world's up direction so the wrist does not spin between keys. Within each phase the tip moves in a straight line, and the orientation turns about a single axis, both timed by the cubic scaling $s(\tau) = 3\tau^2 - 2\tau^3$, with $\tau$ the fraction of the phase elapsed, so every phase starts and ends at rest.</p>
           </div>
         </article>
 
@@ -265,7 +262,7 @@
           <span class="method-num">05</span>
           <h3 class="method-title">Estimation: locking a keyboard snapshot</h3>
           <div class="method-body">
-            <p><span class="todo">Why the arm only trusts camera estimates while it is at rest (it blocks the view when moving), how the median of recent poses is taken with outlier rejection, and why targets are stored in world coordinates (the rover rocks as the arm moves).</span></p>
+            <p>Once the arm moves, it blocks the front camera's view of the keyboard and detections become unreliable, so the arm controller only accepts camera estimates while every joint is within 0.01 rad of the rest pose, which keeps the arm out of the camera's view. Before typing, it collects 15 fresh frames (each less than 0.5 s old). A frame is an outlier if the centre of its key map lies more than 1 cm from the window's median; if at least 70% of frames agree, the median key positions and normal of the inliers become the locked snapshot (with a 10 s timeout). Camera packets that arrive while the arm moves are drained and ignored. The snapshot is stored in world coordinates and re-expressed in the arm's base frame at every step from the arm's current pose, so when the rover rocks on its suspension as the arm reaches, the target stays on the key instead of moving with the arm.</p>
           </div>
         </article>
       </div>
@@ -278,8 +275,8 @@
     <div class="wrap stats-grid">
       <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>%</sup></p><span class="stat-label">Correct key presses</span></div>
       <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>mm</sup></p><span class="stat-label">Mean key position error</span></div>
-      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>s</sup></p><span class="stat-label">Average time per key</span></div>
-      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>+</sup></p><span class="stat-label">Keys mapped on the keyboard</span></div>
+      <div class="stat reveal"><p><span class="stat-value">1.7</span><sup>s</sup></p><span class="stat-label">Per key after the first</span></div>
+      <div class="stat reveal"><p><span class="stat-value">26</span></p><span class="stat-label">Letter keys mapped</span></div>
     </div>
   </section>
 
@@ -298,7 +295,7 @@
       <div class="split reveal">
         <div>
           <h2 class="display">Built in Webots,<br><em>end to end.</em></h2>
-          <p><span class="todo">System design: the two controllers and what each owns, the message format sent from perception to the arm (key positions and keyboard normal in world coordinates, with timestamps), and the dashboard.</span></p>
+          <p>Two Webots controllers split the work. <code>sojourner_py</code> runs on the rover: it reads the cameras, detects the keyboard, maps the keys, and on every frame with a detection sends a JSON message on emitter channel 3 with every key's world position, the keyboard normal, and the simulation timestamp. <code>ur5e_controller</code> runs on the arm, a separate robot node on the rover's deck: it locks the snapshot, runs the press state machine and the IK, and commands the six joint motors. It also streams the wrist camera back as JPEG frames on channel 4, so the rover controller can show everything in one OpenCV dashboard (overview, Sobel edges, detection with the projected key map, wrist view).</p>
           <ul class="chips">
             <li>Webots R2025a</li><li>Python 3</li><li>NumPy</li><li>SciPy</li><li>OpenCV</li>
           </ul>
@@ -306,27 +303,29 @@
         <div>
         <dl class="spec">
           <div><dt>Simulator</dt><dd>Webots R2025a, Mars terrain from the Sojourner sample world</dd></div>
-          <div><dt>Rover</dt><dd>Sojourner (rocker-bogie) with a counterweight at the back</dd></div>
-          <div><dt>Arm</dt><dd>Universal Robots UR5e on the rover deck, with a stylus end effector and a fingertip touch sensor</dd></div>
-          <div><dt>Sensors</dt><dd>Front camera for keyboard detection, mast camera for an overview, wrist camera on the flange</dd></div>
+          <div><dt>Rover</dt><dd>Sojourner (rocker-bogie) with a 10 kg counterweight at the back and bogie motors raised to 50 N·m</dd></div>
+          <div><dt>Arm</dt><dd>Universal Robots UR5e on the rover deck, with a 9 cm stylus end effector and a fingertip touch sensor</dd></div>
+          <div><dt>Sensors</dt><dd>Front camera for keyboard detection (1280×720), mast camera for an overview, wrist camera on the flange</dd></div>
           <div><dt>Controllers</dt><dd><code>sojourner_py</code> (perception) and <code>ur5e_controller</code> (motion), linked by a Webots emitter and receiver</dd></div>
+          <div><dt>Keyboard</dt><dd>A 0.448 × 0.180 m 3D model, standing upright about 0.7 m in front of the rover with its keys facing it</dd></div>
+          <div><dt>Time step</dt><dd>16 ms</dd></div>
         </dl>
-        <p class="note"><span class="todo">Check every row against the final world and code.</span></p>
         </div>
       </div>
 
       <h3 class="subhead reveal">Key engineering decisions</h3>
       <ol class="rows reveal">
-        <li><span class="row-key">01</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. counterweight and stiffer bogie motors so the rover does not tip forward when the arm reaches.</span></span></li>
-        <li><span class="row-key">02</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. a rest pose out of the front camera's view so detection is never blocked.</span></span></li>
-        <li><span class="row-key">03</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. targets kept in world coordinates and re-expressed in the arm frame every step.</span></span></li>
+        <li><span class="row-key">01</span><span class="row-title">Counterweight and stiffer bogies</span><span class="row-body">The UR5e is heavy for Sojourner, and reaching forward tipped the rover toward its nose. A 10 kg counterweight at the back and bogie motors raised to 50 N·m keep the base level enough to press keys.</span></li>
+        <li><span class="row-key">02</span><span class="row-title">Look only at rest</span><span class="row-body">The rest pose keeps the arm out of the front camera's view, and the snapshot only accepts frames while the arm is there, so detection never runs on an image the arm is blocking.</span></li>
+        <li><span class="row-key">03</span><span class="row-title">World-frame targets</span><span class="row-body">Key positions are kept in world coordinates and converted into the arm's base frame every step, so the rover's rocking does not drag the targets with it.</span></li>
+        <li><span class="row-key">04</span><span class="row-title">Fitted layout, not per-key detection</span><span class="row-body">Fitting a standard layout to seven measured keys gives every letter a position from one pose estimate, which is simpler and steadier than recognising each legend.</span></li>
       </ol>
 
       <h3 class="subhead reveal">Reproducing the results</h3>
       <ol class="rows reveal">
         <li><span class="row-key">01</span><span class="row-title">Install</span><span class="row-body">Webots R2025a and Python 3 with <code>numpy</code>, <code>scipy</code> and <code>opencv-python</code>. Point Webots' Python command (Preferences) at that interpreter.</span></li>
         <li><span class="row-key">02</span><span class="row-title">Open</span><span class="row-body">Clone <a href="https://github.com/wang3458/Autonomous-Typing-Simulation">the simulation repository</a> and open <code>worlds/sojourner.wbt</code>.</span></li>
-        <li><span class="row-key">03</span><span class="row-title">Run</span><span class="row-body"><span class="todo">How to choose the word to type (e.g. <code>TARGET_KEYS</code> in <code>ur5e_controller.py</code>) and start the simulation.</span></span></li>
+        <li><span class="row-key">03</span><span class="row-title">Run</span><span class="row-body">Set the word in <code>TARGET_KEYS</code> at the top of <code>controllers/ur5e_controller/ur5e_controller.py</code> (letters A–Z, one per entry, e.g. <code>["R", "O", "B", "O"]</code>), then press play. The dashboard window opens, and the console reports the snapshot lock and each target key's position.</span></li>
       </ol>
     </div>
   </section>
@@ -349,10 +348,10 @@
           <h3>Key localization across keyboard poses</h3>
         </div>
         <dl class="exp-body">
-          <div><dt>Hypothesis</dt><dd><span class="todo">e.g. The vision pipeline localizes keys to within half a key pitch (≈12 mm) for keyboard yaw up to ±N° and offsets up to M cm.</span></dd></div>
-          <div><dt>Variables</dt><dd><span class="todo">Keyboard position and angle relative to the rover (list the tested poses).</span></dd></div>
-          <div><dt>Metrics</dt><dd><span class="todo">Detection success rate; key position error vs. ground truth from the supervisor (mm); fraction of presses landing on the correct key.</span></dd></div>
-          <div><dt>Justification</dt><dd><span class="todo">Why these poses and metrics test the pipeline's robustness.</span></dd></div>
+          <div><dt>Hypothesis</dt><dd>The pipeline localizes every key to within half a key pitch (about 12 mm) of its true position, enough for the stylus to land on the correct key, as long as the whole keyboard outline stays in the front camera's view. <span class="todo">Add the range you tested, e.g. yaw up to ±N° and offsets up to M cm.</span></dd></div>
+          <div><dt>Variables</dt><dd>Keyboard position and angle relative to the rover. <span class="todo">List the tested poses.</span></dd></div>
+          <div><dt>Metrics</dt><dd>Detection success rate; key position error against ground truth from the Webots supervisor (mean and max, mm); fraction of presses landing on the correct key.</dd></div>
+          <div><dt>Justification</dt><dd>Moving and turning the keyboard changes the perspective of its outline, which is exactly what the corner detection and solvePnP have to handle. Measuring error per key, not just at the centre, also tests the fitted layout at the keyboard's far ends, where a small rotation error grows the most.</dd></div>
         </dl>
       </article>
 
@@ -362,10 +361,10 @@
           <h3>Cubic vs. trapezoidal time scaling</h3>
         </div>
         <dl class="exp-body">
-          <div><dt>Hypothesis</dt><dd><span class="todo">e.g. Trapezoidal time scaling finishes key sequences faster, while cubic produces smoother joint motion.</span></dd></div>
-          <div><dt>Variables</dt><dd><span class="todo">Time-scaling profile; key sequence (adjacent keys such as QWERTY vs. widely spaced keys such as QPZM).</span></dd></div>
-          <div><dt>Metrics</dt><dd><span class="todo">Total timesteps per sequence; smoothness (e.g. peak joint acceleration or jerk); press accuracy.</span></dd></div>
-          <div><dt>Justification</dt><dd><span class="todo">Why these sequences and metrics capture the speed/smoothness trade-off.</span></dd></div>
+          <div><dt>Hypothesis</dt><dd>Trapezoidal time scaling finishes key sequences in fewer timesteps than cubic, because it holds peak speed for longer, while cubic produces smoother joint motion with lower peak accelerations.</dd></div>
+          <div><dt>Variables</dt><dd>Time-scaling profile (cubic or trapezoidal); key sequence (adjacent keys, QWERTY, or widely spaced keys, QPZM).</dd></div>
+          <div><dt>Metrics</dt><dd>Total timesteps per sequence; smoothness as peak joint acceleration; fraction of correct presses.</dd></div>
+          <div><dt>Justification</dt><dd>Adjacent keys need short moves and widely spaced keys need long ones, so the two sequences show how each profile scales with distance. Timesteps measure speed directly, peak acceleration measures how hard the joints are driven, and press accuracy checks that speed does not cost correctness.</dd></div>
         </dl>
       </article>
     </div>
@@ -423,8 +422,10 @@
 
       <h3 class="subhead reveal">Limitations</h3>
       <ol class="rows reveal">
-        <li><span class="row-key">01</span><span class="row-title">Key map</span><span class="row-body"><span class="todo">e.g. Key positions come from a standard layout fitted to a few measured keys, not per-key detection (no OCR).</span></span></li>
-        <li><span class="row-key">02</span><span class="row-title">Moving base</span><span class="row-body"><span class="todo">e.g. The rover rocks while the arm moves; how well the world-frame snapshot compensates.</span></span></li>
+        <li><span class="row-key">01</span><span class="row-title">Key map</span><span class="row-body">Key positions come from a standard layout fitted to seven measured keys, not from detecting each key, and only the 26 letters are mapped. A keyboard with a different layout needs new measurements.</span></li>
+        <li><span class="row-key">02</span><span class="row-title">One snapshot</span><span class="row-body">The keyboard is located once, before typing. If the keyboard or the rover moved during the word, the arm would keep aiming at the old positions until a new snapshot is taken.</span></li>
+        <li><span class="row-key">03</span><span class="row-title">Known rover pose</span><span class="row-body">The camera's world pose comes from the rover's pose as read from the Webots supervisor. A real rover would need to estimate its own pose, which adds error to every key.</span></li>
+        <li><span class="row-key">04</span><span class="row-title">No physical keys</span><span class="row-body">The keyboard model has no collision geometry, so a press is judged by where the stylus tip goes, not by a key registering a keystroke.</span></li>
       </ol>
     </div>
   </section>
@@ -440,25 +441,25 @@
         <p class="aside">What we learned, and what comes next.</p>
       </div>
       <blockquote class="pull reveal">
-        <span class="todo">“One-sentence takeaway from the project, written as a pull quote.”</span>
+        “Most of the work in pressing a key was not in the arm, but in agreeing where the key is: which camera axes, which frame, and at which moment.” <span class="todo">Draft: rewrite in your own words.</span>
       </blockquote>
-      <p class="intro reveal"><span class="todo">What worked, what was harder than expected, and what you learned.</span></p>
+      <p class="intro reveal">The kinematics carried over from Homework 2 almost unchanged; the hard parts were the frames around it. The first camera-to-world conversion used Webots' legacy camera axes, which sent every target into the ground. The rover settles on its suspension right after the simulation starts, so a pose read at the wrong moment put the stylus on the wrong key. And the arm, heavy for Sojourner, tipped the rover forward until we added a counterweight and stiffer bogies. Each fix was the same lesson: state every quantity's frame and time explicitly, and check it against ground truth before trusting it. <span class="todo">Draft from the code history: edit to reflect your own experience.</span></p>
 
       <div class="cards">
         <article class="card reveal">
           <span class="chip-lime">Perception</span>
-          <h3><span class="todo">Future work 1</span></h3>
-          <p><span class="todo">e.g. Per-key OCR (Tesseract) instead of a fitted layout.</span></p>
+          <h3>Read the keys, not a layout</h3>
+          <p>Recognise each key's legend with OCR (for example Tesseract), as first planned in our proposal, so any layout, including symbols and numbers, can be typed without measuring keys by hand.</p>
         </article>
         <article class="card reveal">
           <span class="chip-lime">Control</span>
-          <h3><span class="todo">Future work 2</span></h3>
-          <p><span class="todo">e.g. Closed-loop correction with the wrist camera.</span></p>
+          <h3>Close the loop with the wrist camera</h3>
+          <p>The wrist camera already sees the key under the stylus. Using it to correct the final approach would remove the remaining error from the single snapshot and the rover's rocking.</p>
         </article>
         <article class="card reveal">
           <span class="chip-lime">Hardware</span>
-          <h3><span class="todo">Future work 3</span></h3>
-          <p><span class="todo">e.g. Transfer to the Wisconsin Robotics rover arm for the University Rover Challenge.</span></p>
+          <h3>Move to our real rover</h3>
+          <p>Port the pipeline to the Wisconsin Robotics rover and arm for the University Rover Challenge, with a calibrated camera, the rover's own pose estimate, and a physical keyboard.</p>
         </article>
       </div>
     </div>

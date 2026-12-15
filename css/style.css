@@ -542,7 +542,7 @@ html[data-mode="light"] .video-copy {
 .play small { font-size: 0.8rem; color: var(--muted); }
 
 .video-frame { position: relative; background: #000; min-height: 280px; }
-.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .video-frame .placeholder { position: absolute; inset: 0; border: 0; }
 
 /* ---------- Pipeline ---------- */
