@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomous Typing Arm | CS580 Final Project</title>
+  <meta name="description" content="A UR5e arm on a Sojourner rover in Webots that locates a keyboard with a camera and types on it. CS580 Intelligent Robotics final project.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%23121411'/><text x='50' y='64' font-family='Arial' font-weight='700' font-size='40' text-anchor='middle' fill='%23d4fa50'>AT</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script>
+    // Before first paint: enable scroll-reveal styles and apply the saved light/dark mode.
+    document.documentElement.classList.add("js");
+    try { if (localStorage.getItem("mode") === "light") document.documentElement.dataset.mode = "light"; } catch (e) {}
+  </script>
+
+  <!-- KaTeX for equations: write $...$ inline or $$...$$ for display math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/main.js?v=3"></script>
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three/three.module.min.js", "three/addons/": "./js/vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/rover3d.js?v=4"></script>
+</head>
+<body>
+
+<!--
+  HOW TO USE THIS TEMPLATE
+  - Every section maps to a row of the final-summary rubric (points in each
+    section's comment). Guidance lives in HTML comments like this one, so it
+    never shows on the site.
+  - Visible placeholders are marked <span class="todo">...</span> and are
+    highlighted. Before submitting, search this file for "todo" and
+    "placeholder" and replace every one; the corner badge counts what is left.
+  - Sections alternate two shades (class "band" / "band alt"): two darks in
+    dark mode, two creams in light mode (the Light/Dark button in the header).
+  - Put images in assets/img/ and videos in assets/video/ (see README.md).
+-->
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Back to top">
+      <span class="brand-mark">AT</span>
+      <span class="brand-text">Autonomous Typing<small>CS580 / 2026</small></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#demo">Demo</a>
+      <a href="#approach">Approach</a>
+      <a href="#implementation">Implementation</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#results">Results</a>
+      <a href="#future">Reflection</a>
+    </nav>
+    <div class="header-actions">
+      <button class="mode-toggle" type="button" aria-label="Switch light or dark mode">
+        <span aria-hidden="true">◐</span> <span class="mode-label">Light</span>
+      </button>
+      <!-- Check the repo is public (or that the grader has access) before submitting -->
+      <a class="cta-link" href="https://github.com/wang3458/Autonomous-Typing-Simulation">Code <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================================================================
+       HERO · rubric (proposal row, still good practice): clear title and
+       all team member names + emails.
+       ================================================================ -->
+  <section class="hero band">
+    <svg class="hero-arc" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="290"/></svg>
+    <div class="wrap hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="dot"></span>CS580 Intelligent Robotics · Final Project · Fall 2026</p>
+        <h1 class="hero-title">Autonomous<br><em>Typing Arm.</em></h1>
+        <p class="hero-sub">
+          <span class="todo">One or two lines: what the robot does, e.g. "A UR5e arm on a Mars rover that finds a keyboard with its camera and types on it, end to end, in Webots."</span>
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-lime" href="#demo">Watch the demo <span aria-hidden="true">↓</span></a>
+          <a class="btn-text" href="https://github.com/wang3458/Autonomous-Typing-Simulation">View the code <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <ul class="team">
+          <li><span class="team-name">David Wang</span><a href="mailto:wang3458@wisc.edu">wang3458@wisc.edu</a></li>
+          <li><span class="team-name">Devansh Gupta</span><a href="mailto:dgupta57@wisc.edu">dgupta57@wisc.edu</a></li>
+        </ul>
+        <p class="hero-foot"><span class="rule"></span>University of Wisconsin–Madison · Prof. Hagenow</p>
+      </div>
+
+      <figure class="hero-media reveal">
+        <!-- 3D model of the rover, arm and keyboard that visitors can rotate (js/rover3d.js).
+             The files in assets/model/ come from a Webots export; see
+             tools/build_model.py to regenerate them after the sim changes. -->
+        <div class="rover3d ratio-4x5" data-rover3d="assets/model/">
+          <p class="rover3d-status">Loading 3D model…</p>
+          <p class="rover3d-hint">Drag to rotate</p>
+        </div>
+        <figcaption class="media-tag"><span class="num">01</span>Model from<br>Webots</figcaption>
+      </figure>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Scroll to read ↓</p>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Perception</span><i>✳</i><span>Inverse kinematics</span><i>✳</i><span>Planning &amp; control</span><i>✳</i><span>State estimation</span><i>✳</i><span>Webots R2025a</span><i>✳</i><span>UR5e on Sojourner</span><i>✳</i>
+        <span>Perception</span><i>✳</i><span>Inverse kinematics</span><i>✳</i><span>Planning &amp; control</span><i>✳</i><span>State estimation</span><i>✳</i><span>Webots R2025a</span><i>✳</i><span>UR5e on Sojourner</span><i>✳</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       OVERVIEW (ABSTRACT) · rubric 1.0 pt
+       One paragraph: goal, motivation, approach in a sentence, and the
+       headline outcome (with a number if possible). Explain the context:
+       Wisconsin Robotics / University Rover Challenge keyboard task.
+       ================================================================ -->
+  <section id="overview" class="band alt">
+    <div class="wrap">
+      <p class="label reveal"><span class="num">01</span><span class="line"></span>Overview</p>
+      <div class="split reveal">
+        <h2 class="display">A rover arm that<br><em>reads the keyboard first.</em></h2>
+        <div class="split-body">
+          <p class="lead">
+            <span class="todo">Abstract (one paragraph). Cover: the University Rover Challenge task of typing on a keyboard with a rover-mounted arm; what the system does (camera finds the keyboard, maps every key, arm presses a sequence of keys); the main techniques (perception, kinematics, planning/control, estimation); and the headline result, e.g. "types N-key words with X% of presses landing on the correct key".</span>
+          </p>
+          <h3 class="kicker">Motivation and setting</h3>
+          <p>
+            <span class="todo">Why this task matters (URC keyboard task, precise end-effector placement on a base that moves) and why this platform (the Webots Sojourner world resembles Mars; the UR5e kinematics come from Homework 2).</span>
+          </p>
+        </div>
+      </div>
+
+      <dl class="facts reveal">
+        <div><dt>Platform</dt><dd>Webots R2025a</dd></div>
+        <div><dt>Robot</dt><dd>UR5e on a Sojourner rover</dd></div>
+        <div><dt>Course topics</dt><dd>Perception · Kinematics · Control · Estimation</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SYSTEM VIDEO · supports Writing Quality (websites: short videos or
+       demos). Keep the file small: H.264 .mp4 under ~25 MB.
+       ================================================================ -->
+  <section id="demo" class="band band-tight">
+    <div class="wrap">
+      <div class="video-card reveal">
+        <div class="video-copy">
+          <p class="eyebrow eyebrow-dark"><span class="dot"></span>A short demo</p>
+          <h2 class="display display-sm">Watch the arm<br><em>type a word.</em></h2>
+          <p><span class="todo">Caption: which word is typed, and whether the clip is real time or sped up.</span></p>
+          <button class="play" type="button" data-play="demo-video">
+            <span class="play-icon" aria-hidden="true">▶</span>
+            <span><strong>Play demo</strong><small><span class="todo">0:00</span> min</small></span>
+          </button>
+        </div>
+        <div class="video-frame">
+          <div class="placeholder"><span>Demo video: replace this box with the &lt;video&gt; element below</span></div>
+          <!--
+          <video id="demo-video" controls muted playsinline preload="metadata" poster="assets/img/demo-poster.jpg">
+            <source src="assets/video/demo.mp4" type="video/mp4">
+          </video>
+          -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TECHNICAL APPROACH · rubric 3.0 pts (the biggest section)
+       Describe methods and algorithms with depth, and reference at least
+       two course topics by name. Show equations where they help.
+       ================================================================ -->
+  <section id="approach" class="band">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="label"><span class="num">02</span><span class="line"></span>Technical approach</p>
+        <p class="aside">From pixels to key presses, in eight stages.</p>
+      </div>
+      <h2 class="display reveal">Perception feeds<br><em>kinematics.</em></h2>
+      <p class="intro reveal"><span class="todo">Short intro naming the course topics used (perception, kinematics, planning/control, estimation) and how they connect.</span></p>
+
+      <!-- System pipeline: matches the controllers in the simulation repo as of
+           the "Added typing" commit. Update it if the code changes. -->
+      <figure class="pipeline reveal" aria-label="System pipeline">
+        <ol>
+          <li><span class="stage">Front camera</span><span class="detail">RGB image of the keyboard</span></li>
+          <li><span class="stage">Sobel edges</span><span class="detail">Keyboard outline</span></li>
+          <li><span class="stage">Corner detection</span><span class="detail">Four ordered corners</span></li>
+          <li><span class="stage">solvePnP</span><span class="detail">Keyboard pose in the camera frame</span></li>
+          <li><span class="stage">Key map</span><span class="detail">Every key in the world frame</span></li>
+          <li><span class="stage">Snapshot lock</span><span class="detail">Median of poses taken at rest</span></li>
+          <li><span class="stage">Press state machine</span><span class="detail">Approach, press, release</span></li>
+          <li><span class="stage">Newton–Raphson IK</span><span class="detail">Joint targets for the UR5e</span></li>
+        </ol>
+        <figcaption>Figure 1. Perception-to-motion pipeline. <span class="todo">Check the stage names against the final code.</span></figcaption>
+      </figure>
+
+      <div class="methods">
+        <!-- Sobel filter, corner detection/ordering, camera matrix from the
+             Webots FOV, solvePnP with the keyboard's known size. Show the
+             dashboard images (edges, detected corners, projected key map). -->
+        <article class="method reveal">
+          <span class="method-num">01</span>
+          <h3 class="method-title">Perception: locating the keyboard</h3>
+          <div class="method-body">
+            <p><span class="todo">Edge detection with the Sobel filter, how the four corners are found and ordered, and how the pose comes from solvePnP using the keyboard's known dimensions and the camera matrix built from the camera's field of view.</span></p>
+            <div class="grid-2">
+              <figure class="media">
+                <div class="placeholder ratio-16x9"><span>Sobel edge image</span></div>
+                <figcaption><span class="todo">Figure 2a caption.</span></figcaption>
+              </figure>
+              <figure class="media">
+                <div class="placeholder ratio-16x9"><span>Detected corners + projected key map</span></div>
+                <figcaption><span class="todo">Figure 2b caption.</span></figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="method reveal">
+          <span class="method-num">02</span>
+          <h3 class="method-title">Key map</h3>
+          <div class="method-body">
+            <p><span class="todo">How each key's 3D position is built: a standard ANSI tenkeyless layout in the keyboard frame, fitted to a few measured keys, then transformed to the world frame with the camera's pose on the rover.</span></p>
+          </div>
+        </article>
+
+        <!-- From inverse_kinematics.py: geometric Jacobian of the stylus tip,
+             pose error = position difference + rotation vector, Newton step.
+             The tool offset (stylus, 9 cm along -z6) is worth mentioning. -->
+        <article class="method reveal">
+          <span class="method-num">03</span>
+          <h3 class="method-title">Kinematics: Newton–Raphson IK</h3>
+          <div class="method-body">
+            <p><span class="todo">Forward kinematics from the UR5e DH transforms, the stylus tool offset, the pose error, and the iteration. Mention the singular all-zero start and how the rest pose avoids it.</span></p>
+            <div class="equation">
+              $$\mathbf{e} = \begin{bmatrix} \mathbf{p}_d - \mathbf{p}(\mathbf{q}) \\ \log\!\left(R_d R(\mathbf{q})^{\top}\right)^{\vee} \end{bmatrix},
+                \qquad \mathbf{q}_{k+1} = \mathbf{q}_k + J(\mathbf{q}_k)^{-1}\,\mathbf{e}$$
+            </div>
+          </div>
+        </article>
+
+        <!-- Rest → snapshot → approach (stand-off along the key normal) → press
+             → hold → release → rest, per key. Time scaling: the controller uses
+             cubic (smoothstep) blending; describe trapezoidal if it is added for
+             Experiment 2. -->
+        <article class="method reveal">
+          <span class="method-num">04</span>
+          <h3 class="method-title">Planning &amp; control: the typing state machine</h3>
+          <div class="method-body">
+            <p><span class="todo">The per-key state machine, the stand-off point along the keyboard normal, the press depth, and the time scaling, for example cubic $s(\tau) = 3\tau^2 - 2\tau^3$.</span></p>
+          </div>
+        </article>
+
+        <article class="method reveal">
+          <span class="method-num">05</span>
+          <h3 class="method-title">Estimation: locking a keyboard snapshot</h3>
+          <div class="method-body">
+            <p><span class="todo">Why the arm only trusts camera estimates while it is at rest (it blocks the view when moving), how the median of recent poses is taken with outlier rejection, and why targets are stored in world coordinates (the rover rocks as the arm moves).</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Headline numbers. Put a plain number in each <span class="stat-value">
+       (e.g. 96) and it counts up on scroll; the suffix goes in <sup>. -->
+  <section class="stats band band-tight" aria-label="Headline results">
+    <div class="wrap stats-grid">
+      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>%</sup></p><span class="stat-label">Correct key presses</span></div>
+      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>mm</sup></p><span class="stat-label">Mean key position error</span></div>
+      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>s</sup></p><span class="stat-label">Average time per key</span></div>
+      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>+</sup></p><span class="stat-label">Keys mapped on the keyboard</span></div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       IMPLEMENTATION DETAILS · rubric 2.0 pts
+       System design, environment setup, key engineering decisions, and
+       enough detail to reproduce.
+       ================================================================ -->
+  <section id="implementation" class="band alt">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="label"><span class="num">03</span><span class="line"></span>Implementation details</p>
+        <p class="aside">Everything needed to run it again.</p>
+      </div>
+
+      <div class="split reveal">
+        <div>
+          <h2 class="display">Built in Webots,<br><em>end to end.</em></h2>
+          <p><span class="todo">System design: the two controllers and what each owns, the message format sent from perception to the arm (key positions and keyboard normal in world coordinates, with timestamps), and the dashboard.</span></p>
+          <ul class="chips">
+            <li>Webots R2025a</li><li>Python 3</li><li>NumPy</li><li>SciPy</li><li>OpenCV</li>
+          </ul>
+        </div>
+        <div>
+        <dl class="spec">
+          <div><dt>Simulator</dt><dd>Webots R2025a, Mars terrain from the Sojourner sample world</dd></div>
+          <div><dt>Rover</dt><dd>Sojourner (rocker-bogie) with a counterweight at the back</dd></div>
+          <div><dt>Arm</dt><dd>Universal Robots UR5e on the rover deck, with a stylus end effector and a fingertip touch sensor</dd></div>
+          <div><dt>Sensors</dt><dd>Front camera for keyboard detection, mast camera for an overview, wrist camera on the flange</dd></div>
+          <div><dt>Controllers</dt><dd><code>sojourner_py</code> (perception) and <code>ur5e_controller</code> (motion), linked by a Webots emitter and receiver</dd></div>
+        </dl>
+        <p class="note"><span class="todo">Check every row against the final world and code.</span></p>
+        </div>
+      </div>
+
+      <h3 class="subhead reveal">Key engineering decisions</h3>
+      <ol class="rows reveal">
+        <li><span class="row-key">01</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. counterweight and stiffer bogie motors so the rover does not tip forward when the arm reaches.</span></span></li>
+        <li><span class="row-key">02</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. a rest pose out of the front camera's view so detection is never blocked.</span></span></li>
+        <li><span class="row-key">03</span><span class="row-title"><span class="todo">Decision</span></span><span class="row-body"><span class="todo">Why, e.g. targets kept in world coordinates and re-expressed in the arm frame every step.</span></span></li>
+      </ol>
+
+      <h3 class="subhead reveal">Reproducing the results</h3>
+      <ol class="rows reveal">
+        <li><span class="row-key">01</span><span class="row-title">Install</span><span class="row-body">Webots R2025a and Python 3 with <code>numpy</code>, <code>scipy</code> and <code>opencv-python</code>. Point Webots' Python command (Preferences) at that interpreter.</span></li>
+        <li><span class="row-key">02</span><span class="row-title">Open</span><span class="row-body">Clone <a href="https://github.com/wang3458/Autonomous-Typing-Simulation">the simulation repository</a> and open <code>worlds/sojourner.wbt</code>.</span></li>
+        <li><span class="row-key">03</span><span class="row-title">Run</span><span class="row-body"><span class="todo">How to choose the word to type (e.g. <code>TARGET_KEYS</code> in <code>ur5e_controller.py</code>) and start the simulation.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       EXPERIMENTAL DESIGN · rubric 2.0 pts
+       At least two experiments, each with a hypothesis, the independent
+       variable(s), metrics, and why those choices are a fair test.
+       ================================================================ -->
+  <section id="experiments" class="band">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="label"><span class="num">04</span><span class="line"></span>Experimental design</p>
+        <p class="aside">Two experiments, one for each half of the stack.</p>
+      </div>
+
+      <article class="experiment reveal">
+        <div class="exp-head">
+          <span class="exp-tag">Experiment 01</span>
+          <h3>Key localization across keyboard poses</h3>
+        </div>
+        <dl class="exp-body">
+          <div><dt>Hypothesis</dt><dd><span class="todo">e.g. The vision pipeline localizes keys to within half a key pitch (≈12 mm) for keyboard yaw up to ±N° and offsets up to M cm.</span></dd></div>
+          <div><dt>Variables</dt><dd><span class="todo">Keyboard position and angle relative to the rover (list the tested poses).</span></dd></div>
+          <div><dt>Metrics</dt><dd><span class="todo">Detection success rate; key position error vs. ground truth from the supervisor (mm); fraction of presses landing on the correct key.</span></dd></div>
+          <div><dt>Justification</dt><dd><span class="todo">Why these poses and metrics test the pipeline's robustness.</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="experiment reveal">
+        <div class="exp-head">
+          <span class="exp-tag">Experiment 02</span>
+          <h3>Cubic vs. trapezoidal time scaling</h3>
+        </div>
+        <dl class="exp-body">
+          <div><dt>Hypothesis</dt><dd><span class="todo">e.g. Trapezoidal time scaling finishes key sequences faster, while cubic produces smoother joint motion.</span></dd></div>
+          <div><dt>Variables</dt><dd><span class="todo">Time-scaling profile; key sequence (adjacent keys such as QWERTY vs. widely spaced keys such as QPZM).</span></dd></div>
+          <div><dt>Metrics</dt><dd><span class="todo">Total timesteps per sequence; smoothness (e.g. peak joint acceleration or jerk); press accuracy.</span></dd></div>
+          <div><dt>Justification</dt><dd><span class="todo">Why these sequences and metrics capture the speed/smoothness trade-off.</span></dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       RESULTS AND DISCUSSION · rubric 3.0 pts
+       Clear quantitative/qualitative results, interpretation, limitations,
+       and a tie back to the project goals. Prefer tables + plots + clips.
+       ================================================================ -->
+  <section id="results" class="band alt">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="label"><span class="num">05</span><span class="line"></span>Results and discussion</p>
+        <p class="aside">What the numbers say, and where it breaks.</p>
+      </div>
+      <h2 class="display reveal">How well it<br><em>actually types.</em></h2>
+
+      <h3 class="subhead reveal">Experiment 01</h3>
+      <div class="table-wrap reveal">
+        <table class="results">
+          <caption>Table 1. Key localization across keyboard poses. <span class="todo">Fill in.</span></caption>
+          <thead>
+            <tr><th>Keyboard pose</th><th>Detected</th><th>Mean key error (mm)</th><th>Max key error (mm)</th><th>Correct presses</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Nominal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td><span class="todo">Pose 2</span></td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td><span class="todo">Pose 3</span></td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reveal"><span class="todo">Interpretation: what the numbers show, where it fails and why.</span></p>
+
+      <h3 class="subhead reveal">Experiment 02</h3>
+      <div class="table-wrap reveal">
+        <table class="results">
+          <caption>Table 2. Time scaling comparison. <span class="todo">Fill in.</span></caption>
+          <thead>
+            <tr><th>Sequence</th><th class="text">Profile</th><th>Timesteps</th><th>Peak joint accel. (rad/s²)</th><th>Correct presses</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>QWERTY</td><td class="text">Cubic</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td>QWERTY</td><td class="text">Trapezoidal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td>QPZM</td><td class="text">Cubic</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td>QPZM</td><td class="text">Trapezoidal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="media reveal">
+        <div class="placeholder ratio-2x1"><span>Plot: end-effector speed or joint velocity over time, cubic vs. trapezoidal</span></div>
+        <figcaption><span class="todo">Figure 3 caption.</span></figcaption>
+      </figure>
+      <p class="reveal"><span class="todo">Interpretation and trade-off.</span></p>
+
+      <h3 class="subhead reveal">Limitations</h3>
+      <ol class="rows reveal">
+        <li><span class="row-key">01</span><span class="row-title">Key map</span><span class="row-body"><span class="todo">e.g. Key positions come from a standard layout fitted to a few measured keys, not per-key detection (no OCR).</span></span></li>
+        <li><span class="row-key">02</span><span class="row-title">Moving base</span><span class="row-body"><span class="todo">e.g. The rover rocks while the arm moves; how well the world-frame snapshot compensates.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       REFLECTION AND FUTURE WORK · rubric 2.0 pts
+       What you'd improve or extend, and what you learned. Be specific.
+       ================================================================ -->
+  <section id="future" class="band">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="label"><span class="num">06</span><span class="line"></span>Reflection and future work</p>
+        <p class="aside">What we learned, and what comes next.</p>
+      </div>
+      <blockquote class="pull reveal">
+        <span class="todo">“One-sentence takeaway from the project, written as a pull quote.”</span>
+      </blockquote>
+      <p class="intro reveal"><span class="todo">What worked, what was harder than expected, and what you learned.</span></p>
+
+      <div class="cards">
+        <article class="card reveal">
+          <span class="chip-lime">Perception</span>
+          <h3><span class="todo">Future work 1</span></h3>
+          <p><span class="todo">e.g. Per-key OCR (Tesseract) instead of a fitted layout.</span></p>
+        </article>
+        <article class="card reveal">
+          <span class="chip-lime">Control</span>
+          <h3><span class="todo">Future work 2</span></h3>
+          <p><span class="todo">e.g. Closed-loop correction with the wrist camera.</span></p>
+        </article>
+        <article class="card reveal">
+          <span class="chip-lime">Hardware</span>
+          <h3><span class="todo">Future work 3</span></h3>
+          <p><span class="todo">e.g. Transfer to the Wisconsin Robotics rover arm for the University Rover Challenge.</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="references" class="band alt band-tight">
+    <div class="wrap">
+      <p class="label reveal"><span class="num">07</span><span class="line"></span>References</p>
+      <ol class="refs reveal">
+        <li>Cyberbotics, <em>Webots: open-source robot simulator</em>, R2025a. <a href="https://cyberbotics.com">cyberbotics.com</a></li>
+        <li>K. M. Lynch and F. C. Park, <em>Modern Robotics: Mechanics, Planning, and Control</em>. Cambridge University Press, 2017.</li>
+        <li>G. Bradski, “The OpenCV Library,” <em>Dr. Dobb's Journal of Software Tools</em>, 2000.</li>
+        <li><span class="todo">Keyboard 3D model source and license (the .dae in the simulation repo).</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer band">
+  <div class="wrap">
+    <h2 class="display display-sm">Thanks for<br><em>reading.</em></h2>
+    <div class="footer-grid">
+      <p>David Wang · <a href="mailto:wang3458@wisc.edu">wang3458@wisc.edu</a><br>Devansh Gupta · <a href="mailto:dgupta57@wisc.edu">dgupta57@wisc.edu</a></p>
+      <p>CS580: Intelligent Robotics, Fall 2026<br>Prof. Hagenow · University of Wisconsin–Madison</p>
+      <p><a href="https://github.com/wang3458/Autonomous-Typing-Simulation">Simulation code ↗</a><br><a href="#top">Back to top ↑</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
