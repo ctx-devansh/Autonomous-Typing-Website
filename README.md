@@ -65,11 +65,3 @@ Then open http://localhost:8000.
 | Results and discussion | 3.0 | `#results` |
 | Reflection and future work | 2.0 | `#future` |
 | Writing quality and formatting (videos/demos for websites) | 2.0 | whole page |
-
-## Before submitting (due 12/15, 5 pm)
-
-- [ ] No placeholders left: the corner badge is gone, and searching `index.html` for `todo` and `placeholder` finds only the CSS and JavaScript.
-- [ ] Demo video plays on the deployed site.
-- [ ] The code link works for the grader (repo public, or access shared).
-- [ ] Submit the Vercel URL on Canvas, and a zip of the simulation code.
-- [ ] Don't push after the deadline: the site can't change after it, and every push redeploys.

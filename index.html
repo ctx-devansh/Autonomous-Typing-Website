@@ -129,7 +129,7 @@
         <h2 class="display">A rover arm that<br><em>reads the keyboard first.</em></h2>
         <div class="split-body">
           <p class="lead">
-            We built the University Rover Challenge's keyboard-typing task in Webots: a UR5e arm on the Sojourner rover finds a keyboard with its front camera, maps all 26 letter keys, and types a word one key at a time. In simulation it types “ROBO” end to end. <span class="todo">Headline number, e.g. “X% of presses land on the correct key.”</span>
+            We built the University Rover Challenge's keyboard-typing task in Webots: a UR5e arm on the Sojourner rover finds a keyboard with its front camera, maps all 26 letter keys, and types a word one key at a time. In simulation it types “ROBO” end to end.
           </p>
           <h3 class="kicker">Motivation and setting</h3>
           <p>
@@ -303,8 +303,8 @@
        (e.g. 96) and it counts up on scroll; the suffix goes in <sup>. -->
   <section class="stats band band-tight" aria-label="Headline results">
     <div class="wrap stats-grid">
-      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>%</sup></p><span class="stat-label">Correct key presses</span></div>
-      <div class="stat reveal"><p><span class="stat-value todo">00</span><sup>mm</sup></p><span class="stat-label">Mean key position error</span></div>
+      <div class="stat reveal"><p><span class="stat-value">100%</span><sup>%</sup></p><span class="stat-label">Correct key presses</span></div>
+      <div class="stat reveal"><p><span class="stat-value">2.0</span><sup>mm</sup></p><span class="stat-label">Mean key position error</span></div>
       <div class="stat reveal"><p><span class="stat-value">1.7</span><sup>s</sup></p><span class="stat-label">Per key after the first</span></div>
       <div class="stat reveal"><p><span class="stat-value">26</span></p><span class="stat-label">Letter keys mapped</span></div>
     </div>
@@ -378,8 +378,28 @@
           <h3>Key localization across keyboard poses</h3>
         </div>
         <dl class="exp-body">
-          <div><dt>Hypothesis</dt><dd>The pipeline localizes every key to within half a key pitch (about 12 mm) of its true position, enough for the stylus to land on the correct key, as long as the whole keyboard outline stays in the front camera's view. <span class="todo">Add the range you tested, e.g. yaw up to ±N° and offsets up to M cm.</span></dd></div>
-          <div><dt>Variables</dt><dd>Keyboard position and angle relative to the rover. <span class="todo">List the tested poses.</span></dd></div>
+          <div>
+            <dt>Hypothesis</dt>
+            <dd>
+              The pipeline localizes every key to within half a key pitch (about 12 mm)
+              of its true position, enough for the stylus to land on the correct key,
+              as long as the whole keyboard outline stays in the front camera's view.
+              This was evaluated across keyboard yaw angles from -15° to +15° and
+              positional offsets of up to 5 cm along the X and Y axes, with an
+              additional 10 cm of approach distance for rotated trials.
+            </dd>
+          </div>
+          <div>
+            <dt>Variables</dt>
+            <dd>
+              Keyboard position and angle relative to the rover. Three poses were tested:
+              nominal (0 cm, 0 cm, 0 cm, 0°),
+              pose 2 (+5 cm, 0 cm, +10 cm, +15°), and
+              pose 3 (-5 cm, +5 cm, +10 cm, -15°).
+              The first two values represent X and Y offsets, the third represents
+              the additional approach distance, and the final value represents yaw.
+            </dd>
+          </div>
           <div><dt>Metrics</dt><dd>Detection success rate; key position error against ground truth from the Webots supervisor (mean and max, mm); fraction of presses landing on the correct key.</dd></div>
           <div><dt>Justification</dt><dd>Moving and turning the keyboard changes the perspective of its outline, which is exactly what the corner detection and solvePnP have to handle. Measuring error per key, not just at the centre, also tests the fitted layout at the keyboard's far ends, where a small rotation error grows the most.</dd></div>
         </dl>
@@ -416,47 +436,91 @@
       <h3 class="subhead reveal">Experiment 01</h3>
       <div class="table-wrap reveal">
         <table class="results">
-          <caption>Table 1. Key localization across keyboard poses. <span class="todo">Fill in.</span></caption>
-          <thead>
-            <tr><th>Keyboard pose</th><th>Detected</th><th>Mean key error (mm)</th><th>Max key error (mm)</th><th>Correct presses</th></tr>
+          <caption>Table 1. Key localization across keyboard poses.</caption>
+          <tr><th>Keyboard pose</th><th>Detected</th><th>Mean key error (mm)</th><th>Max key error (mm)</th><th>Correct presses</th></tr>
           </thead>
           <tbody>
-            <tr><td>Nominal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-            <tr><td><span class="todo">Pose 2</span></td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-            <tr><td><span class="todo">Pose 3</span></td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
+            <tr><td>Nominal</td><td>88.3%</td><td>2.00</td><td>3.31</td><td>100%</td></tr>
+            <tr><td>Pose 2 (+5 cm, 0 cm, +10 cm, +15°)</td><td>100.0%</td><td>1.99</td><td>3.29</td><td>100%</td></tr>
+            <tr><td>Pose 3 (-5 cm, +5 cm, +10 cm, -15°)</td><td>100.0%</td><td>1.98</td><td>3.27</td><td>100%</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="reveal"><span class="todo">Interpretation: what the numbers show, where it fails and why.</span></p>
+        <p class="reveal">
+          The results strongly support the hypothesis. All three keyboard poses
+          achieved 100% correct presses, with mean key-position errors of approximately
+          2 mm and maximum errors below 3.4 mm. These errors are substantially smaller
+          than the 12 mm half-key-pitch tolerance, indicating that the pipeline
+          localizes keys accurately enough for reliable key selection across the
+          tested translations and rotations.
+        </p>
+        <p class="reveal">
+          Detection success was 88.3% in the nominal pose and 100% in both rotated
+          and translated poses. This suggests that the pipeline occasionally failed
+          to detect the keyboard in some nominal frames, although these missed
+          detections did not affect pressing accuracy. Localization error remained
+          nearly constant across all three poses, indicating that the tested
+          position and angle changes had minimal impact on accuracy.
+        </p>
+        <p class="reveal">
+          However, the experiment only evaluated a limited range of keyboard poses.
+          Further testing would be needed to establish reliability beyond ±15° yaw
+          and 5 cm positional offsets. We also found that when parts of the keyboard outline
+          fall outside the camera's field of view, it fails to be detected.
+        </p>
 
       <h3 class="subhead reveal">Experiment 02</h3>
-      <div class="table-wrap reveal">
-        <table class="results">
-          <caption>Table 2. Time scaling comparison. <span class="todo">Fill in.</span></caption>
-          <thead>
-            <tr><th>Sequence</th><th class="text">Profile</th><th>Timesteps</th><th>Peak joint accel. (rad/s²)</th><th>Correct presses</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>QWERTY</td><td class="text">Cubic</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-            <tr><td>QWERTY</td><td class="text">Trapezoidal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-            <tr><td>QPZM</td><td class="text">Cubic</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-            <tr><td>QPZM</td><td class="text">Trapezoidal</td><td class="todo-cell">–</td><td class="todo-cell">–</td><td class="todo-cell">–</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figure class="media reveal">
-        <div class="placeholder ratio-2x1"><span>Plot: end-effector speed or joint velocity over time, cubic vs. trapezoidal</span></div>
-        <figcaption><span class="todo">Figure 3 caption.</span></figcaption>
-      </figure>
-      <p class="reveal"><span class="todo">Interpretation and trade-off.</span></p>
+        <div class="table-wrap reveal">
+          <table class="results">
+            <caption>Table 2. Performance comparison between cubic and trapezoidal time scaling.</caption>
+            <thead>
+              <tr>
+                <th>Sequence</th>
+                <th class="text">Profile</th>
+                <th>Timesteps</th>
+                <th>Duration (s)</th>
+                <th>Peak joint accel. (rad/s²)</th>
+                <th>Correct presses</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>QWERTY</td><td class="text">Cubic</td><td>650</td><td>10.400</td><td>16.05</td><td>100%</td></tr>
+              <tr><td>QWERTY</td><td class="text">Trapezoidal</td><td>585</td><td>9.360</td><td>20.39</td><td>100%</td></tr>
+              <tr><td>QPZM</td><td class="text">Cubic</td><td>763</td><td>12.208</td><td>16.84</td><td>100%</td></tr>
+              <tr><td>QPZM</td><td class="text">Trapezoidal</td><td>679</td><td>10.864</td><td>20.87</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
 
-      <h3 class="subhead reveal">Limitations</h3>
-      <ol class="rows reveal">
-        <li><span class="row-key">01</span><span class="row-title">Key map</span><span class="row-body">Key positions come from a standard layout fitted to seven measured keys, not from detecting each key, and only the 26 letters are mapped. A keyboard with a different layout needs new measurements.</span></li>
-        <li><span class="row-key">02</span><span class="row-title">One snapshot</span><span class="row-body">The keyboard is located once, before typing. If the keyboard or the rover moved during the word, the arm would keep aiming at the old positions until a new snapshot is taken.</span></li>
-        <li><span class="row-key">03</span><span class="row-title">Known rover pose</span><span class="row-body">The camera's world pose comes from the rover's pose as read from the Webots supervisor. A real rover would need to estimate its own pose, which adds error to every key.</span></li>
-        <li><span class="row-key">04</span><span class="row-title">No physical keys</span><span class="row-body">The keyboard model has no collision geometry, so a press is judged by where the stylus tip goes, not by a key registering a keystroke.</span></li>
-      </ol>
+        <figure class="media reveal">
+          <img
+            src="assets/img/time_scaling_velocity.png"
+            alt="Maximum joint velocity over time for cubic and trapezoidal time scaling across the QWERTY and QPZM sequences"
+            style="width: 100%; height: auto;"
+          >
+          <figcaption>
+            Figure 3. Maximum absolute joint velocity over time for cubic and
+            trapezoidal time scaling. Trapezoidal scaling reaches higher peak
+            velocities and completes both sequences in fewer timesteps.
+          </figcaption>
+        </figure>
+
+        <p class="reveal">
+          Trapezoidal time scaling completed the QWERTY sequence in 585 timesteps,
+          compared to 650 for cubic scaling, which is a 10% reduction. For QPZM, it
+          required 679 timesteps compared to 763, an 11% reduction, slightly more
+          than the first sequence. This improvement came at the cost of higher peak
+          joint acceleration: trapezoidal scaling increased peak acceleration by approximately
+          27.1% for QWERTY and 23.9% for QPZM. The velocity measurements also show
+          higher peak joint velocities with trapezoidal scaling. Both profiles
+          correctly pressed all the keys.
+        </p>
+        <p class="reveal">
+          This result directly supports our hypothesis that
+          trapezoidal time scaling is generally faster than cubic time scaling, and has
+          higher peak accelerations. Qualitatively, using trapezoidal time scaling produces
+          jerkier motion than using cubic time scaling.
+        </p>
     </div>
   </section>
 
@@ -471,14 +535,23 @@
         <p class="aside">What we learned, and what comes next.</p>
       </div>
       <blockquote class="pull reveal">
-        “Most of the work in pressing a key was not in the arm, but in agreeing where the key is: which camera axes, which frame, and at which moment.” <span class="todo">Draft: rewrite in your own words.</span>
+        “Typing is easy, finding where to type is hard.”
       </blockquote>
-      <p class="intro reveal">The kinematics carried over from Homework 2 almost unchanged; the hard parts were the frames around it. The first camera-to-world conversion used Webots' legacy camera axes, which sent every target into the ground. The rover settles on its suspension right after the simulation starts, so a pose read at the wrong moment put the stylus on the wrong key. And the arm, heavy for Sojourner, tipped the rover forward until we added a counterweight and stiffer bogies. Each fix was the same lesson: state every quantity's frame and time explicitly, and check it against ground truth before trusting it. <span class="todo">Draft from the code history: edit to reflect your own experience.</span></p>
+      <p class="intro reveal"> Since we used the same inverse kinematics code for the arm from previous homeworks, controlling the arm's end-effector was the easy part. Instead, one of the main things we learned was that reliable perception does not necessarily require complex recognition methods. At first, we put a lot of effort into trying to detect the individual keys with OCR, but found that detecting the entire keyboard then using key mappings is just more consistent. We also spent some time figuring out the pose estimation and coordinate frame translations. Detecting the keyboard was only part of the problem; we needed to accurately translate its estimated pose from the camera frame into the robot's base frame before commanding the arm. Finally, our time-scaling experiments demonstrated a trade-off between execution speed and motion smoothness, which showed us the importance of evaluating trajectory performance beyond simply reaching the target. </p>
+      
+      <h3 class="subhead reveal">Limitations</h3>
+      <ol class="rows reveal">
+        <li><span class="row-key">01</span><span class="row-title">Key map</span><span class="row-body">Key positions come from a standard layout fitted to seven measured keys, not from detecting each key, and only the 26 letters are mapped. A keyboard with a different layout needs new measurements.</span></li>
+        <li><span class="row-key">02</span><span class="row-title">One snapshot</span><span class="row-body">The keyboard is located once, before typing. If the keyboard or the rover moved during the word, the arm would keep aiming at the old positions until a new snapshot is taken.</span></li>
+        <li><span class="row-key">03</span><span class="row-title">Known rover pose</span><span class="row-body">The camera's world pose comes from the rover's pose as read from the Webots supervisor. A real rover would need to estimate its own pose, which adds error to every key.</span></li>
+        <li><span class="row-key">04</span><span class="row-title">No physical keys</span><span class="row-body">The keyboard model has no collision geometry, so a press is judged by where the stylus tip goes, not by a key registering a keystroke.</span></li>
+      </ol>
 
+      <h3 class="subhead reveal">Future Work</h3>
       <div class="cards">
         <article class="card reveal">
           <span class="chip-lime">Perception</span>
-          <h3>Read the keys, not a layout</h3>
+          <h3>Read the keys instead of key mappings</h3>
           <p>Recognise each key's legend with OCR (for example Tesseract), as first planned in our proposal, so any layout, including symbols and numbers, can be typed without measuring keys by hand.</p>
         </article>
         <article class="card reveal">
@@ -502,7 +575,14 @@
         <li>Cyberbotics, <em>Webots: open-source robot simulator</em>, R2025a. <a href="https://cyberbotics.com">cyberbotics.com</a></li>
         <li>K. M. Lynch and F. C. Park, <em>Modern Robotics: Mechanics, Planning, and Control</em>. Cambridge University Press, 2017.</li>
         <li>G. Bradski, “The OpenCV Library,” <em>Dr. Dobb's Journal of Software Tools</em>, 2000.</li>
-        <li><span class="todo">Keyboard 3D model source and license (the .dae in the simulation repo).</span></li>
+        <li>
+          Keyboard 3D model: 
+          <a href="https://sketchfab.com/3d-models/gaming-keyboard-redragon-k552-96d4c0d1b86d462abc85dc5f451eeb4b"
+             target="_blank" rel="noopener noreferrer">
+            Redragon K552 Gaming Keyboard (Sketchfab)
+          </a>.
+          The model was converted to COLLADA (.dae) format for use in the Webots simulation.
+        </li>
       </ol>
     </div>
   </section>
