@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script>
     // Before first paint: enable scroll-reveal styles and apply the saved light/dark mode.
     document.documentElement.classList.add("js");
@@ -129,11 +129,11 @@
         <h2 class="display">A rover arm that<br><em>reads the keyboard first.</em></h2>
         <div class="split-body">
           <p class="lead">
-            One task at the University Rover Challenge is to type on a keyboard with the rover's robot arm. We built that task in Webots: a UR5e arm mounted on the Sojourner rover finds a keyboard with a front camera, maps all 26 letter keys into the world frame, and presses a word one key at a time. Perception uses a Sobel edge filter and solvePnP to recover the keyboard's pose from its outline; estimation fuses 15 camera frames into one outlier-free snapshot while the arm is out of view; a press state machine with cubic time scaling plans each stroke; and a Newton–Raphson inverse kinematics solver turns the stylus targets into joint angles. In simulation the arm types the word “ROBO” end to end from a single camera snapshot. <span class="todo">Headline number, e.g. “X% of presses land on the correct key, with a mean key position error of Y mm.”</span>
+            We built the University Rover Challenge's keyboard-typing task in Webots: a UR5e arm on the Sojourner rover finds a keyboard with its front camera, maps all 26 letter keys, and types a word one key at a time. In simulation it types “ROBO” end to end. <span class="todo">Headline number, e.g. “X% of presses land on the correct key.”</span>
           </p>
           <h3 class="kicker">Motivation and setting</h3>
           <p>
-            Our team, Wisconsin Robotics, is building a Mars rover for the University Rover Challenge, where one task is to type on a keyboard with the arm. It is a demanding manipulation problem: keys are about 24 mm apart, so the stylus has to land within roughly a centimetre, and it has to do so from a base that rocks on its suspension whenever the arm moves. We used the Sojourner sample world in Webots because its terrain resembles Mars and the rover can carry an arm directly, and the UR5e because its forward kinematics were already derived and tested in Homework 2.
+            Our team, Wisconsin Robotics, is building a rover for the competition. Typing is a hard test of precise placement: keys are about 24 mm apart, and the base rocks on its suspension whenever the arm moves. The Sojourner world resembles Mars, and the UR5e's kinematics were already tested in Homework 2.
           </p>
         </div>
       </div>
@@ -209,7 +209,13 @@
           <span class="method-num">01</span>
           <h3 class="method-title">Perception: locating the keyboard</h3>
           <div class="method-body">
-            <p>The front camera (1280×720, 1.4 rad field of view) sits on the rover's nose, 0.32 m ahead of its centre and pitched up 0.5 rad toward the keyboard. Each frame is converted to grayscale, smoothed with a 5×5 Gaussian, and filtered with 3×3 Sobel kernels in x and y. The gradient magnitude is thresholded with Otsu's method, and a morphological close and dilation join the keyboard's outline into one contour. Among the external contours covering at least 8% of the image, we keep the one that best matches the keyboard's 0.448 × 0.180 m aspect ratio, reduce it to four corners (a polygon fit, or a rotated rectangle as a fallback), and order them top-left, top-right, bottom-right, bottom-left by angle around their centroid. solvePnP then matches those corners to the keyboard's real dimensions, using a pinhole camera matrix built from the Webots field of view, $f = \tfrac{W}{2\tan(\mathrm{FOV}/2)}$, with no lens distortion. Poses that place the keyboard behind the camera are rejected.</p>
+            <ul class="points">
+              <li><strong>Camera:</strong> 1280×720, 1.4 rad field of view, on the rover's nose 0.32 m ahead of its centre, pitched up 0.5 rad.</li>
+              <li><strong>Edges:</strong> grayscale, 5×5 Gaussian blur, 3×3 Sobel in x and y, Otsu threshold on the gradient magnitude, then a morphological close and dilation to join the outline.</li>
+              <li><strong>Outline:</strong> the largest contour (at least 8% of the image) whose aspect ratio matches the 0.448 × 0.180 m keyboard.</li>
+              <li><strong>Corners:</strong> a four-point polygon fit (a rotated rectangle as fallback), ordered top-left, top-right, bottom-right, bottom-left by angle around the centroid.</li>
+              <li><strong>Pose:</strong> solvePnP on the four corners and the keyboard's real size, with a pinhole camera matrix from the field of view, $f = \tfrac{W}{2\tan(\mathrm{FOV}/2)}$, and no distortion. Poses behind the camera are rejected.</li>
+            </ul>
             <div class="grid-2">
               <figure class="media">
                 <img src="assets/img/sobel-edges.png" alt="Thresholded Sobel edge image showing the keyboard outline and key legends" loading="lazy">
@@ -227,7 +233,13 @@
           <span class="method-num">02</span>
           <h3 class="method-title">Key map</h3>
           <div class="method-body">
-            <p>Rather than detecting each key, we place the 26 letter keys from a standard ANSI layout in the keyboard frame (origin at the bottom-left corner, 23.7 mm between key centres, 25 mm between rows, key tops 5 mm above the plate). Seven keys (W, E, R, D, F, C and V) were measured on the model by jogging the stylus onto them; each row takes its height and its stagger offset from those measurements, so the fitted layout passes through every measured key. With the solvePnP pose, every key is mapped from the keyboard frame to the camera frame, from OpenCV's camera axes (x right, y down, z forward) to Webots' (x forward, y left, z up), and finally to the world using the rover's pose and the camera's fixed mount. The keyboard's normal comes along the same chain, so the arm also knows which way the keys face.</p>
+            <ul class="points">
+              <li><strong>Layout:</strong> the 26 letter keys from a standard ANSI layout, in the keyboard frame (origin at the bottom-left corner).</li>
+              <li><strong>Spacing:</strong> 23.7 mm between key centres, 25 mm between rows, key tops 5 mm above the plate.</li>
+              <li><strong>Calibration:</strong> seven keys (W, E, R, D, F, C, V) measured by jogging the stylus onto them; each row takes its height and stagger from them.</li>
+              <li><strong>To the world:</strong> keyboard frame, then OpenCV camera frame (from solvePnP), then Webots camera axes, then world, using the rover's pose and the camera mount.</li>
+              <li><strong>Normal:</strong> the keyboard's normal follows the same chain, so the arm knows which way the keys face.</li>
+            </ul>
           </div>
         </article>
 
@@ -238,7 +250,13 @@
           <span class="method-num">03</span>
           <h3 class="method-title">Kinematics: Newton–Raphson IK</h3>
           <div class="method-body">
-            <p>Forward kinematics chains the six UR5e Denavit–Hartenberg transforms from Homework 2 ($d_1 = 0.1625$, $a_2 = 0.425$, $a_3 = 0.3922$, $d_4 = 0.1333$, $d_5 = 0.0997$, $d_6 = 0.0996$ m), plus a fixed 0.09 m offset along the flange's −z axis to the stylus tip (an 8 cm shaft and a 1 cm tip). The pose error stacks the position difference with the orientation error written as a rotation vector, and the geometric Jacobian of the tip is built from each joint's axis and position. Every control step runs up to 10 Newton–Raphson iterations, stopping when the error norm drops below $10^{-5}$, and seeds the search with the previous step's joint angles. The all-zero configuration is singular for the UR5e, so the arm always starts from a bent rest pose; at startup a self-check compares the forward-kinematics tip at rest with the simulated fingertip to catch frame mistakes.</p>
+            <ul class="points">
+              <li><strong>Forward kinematics:</strong> the six UR5e Denavit–Hartenberg transforms from Homework 2 ($d_1 = 0.1625$, $a_2 = 0.425$, $a_3 = 0.3922$, $d_4 = 0.1333$, $d_5 = 0.0997$, $d_6 = 0.0996$ m).</li>
+              <li><strong>Tool:</strong> the stylus tip, 0.09 m along the flange's −z axis (8 cm shaft plus 1 cm tip).</li>
+              <li><strong>Error and Jacobian:</strong> position difference stacked with the orientation error as a rotation vector; geometric Jacobian from each joint's axis and position.</li>
+              <li><strong>Solver:</strong> up to 10 Newton–Raphson steps per control step, stopping below $10^{-5}$, seeded with the previous joint angles.</li>
+              <li><strong>Singularity:</strong> the all-zero configuration is singular, so the arm starts from a bent rest pose; a startup self-check compares the forward-kinematics tip with the simulated fingertip.</li>
+            </ul>
             <div class="equation">
               $$\mathbf{e} = \begin{bmatrix} \mathbf{p}_d - \mathbf{p}(\mathbf{q}) \\ \log\!\left(R_d R(\mathbf{q})^{\top}\right)^{\vee} \end{bmatrix},
                 \qquad \mathbf{q}_{k+1} = \mathbf{q}_k + J(\mathbf{q}_k)^{-1}\,\mathbf{e}$$
@@ -254,7 +272,13 @@
           <span class="method-num">04</span>
           <h3 class="method-title">Planning &amp; control: the typing state machine</h3>
           <div class="method-body">
-            <p>Each key runs four phases. <strong>Approach</strong> moves the stylus to a stand-off point 5 cm out from the key along the keyboard normal (3 s for the first key, coming from rest, and 1 s for the rest). <strong>Press</strong> drives the tip 4 mm past the key surface in 0.3 s, <strong>hold</strong> keeps it there for 0.1 s, and <strong>release</strong> backs out to the stand-off point in 0.3 s; the next key's approach starts from there. The stylus is aimed along the keyboard normal, with its other axes chosen from the world's up direction so the wrist does not spin between keys. Within each phase the tip moves in a straight line, and the orientation turns about a single axis, both timed by the cubic scaling $s(\tau) = 3\tau^2 - 2\tau^3$, with $\tau$ the fraction of the phase elapsed, so every phase starts and ends at rest.</p>
+            <ul class="points">
+              <li><strong>Approach:</strong> to a stand-off point 5 cm out from the key along the keyboard normal (3 s for the first key, 1 s after).</li>
+              <li><strong>Press, hold, release:</strong> 4 mm past the key surface in 0.3 s, hold for 0.1 s, back to the stand-off point in 0.3 s.</li>
+              <li><strong>Next key:</strong> its approach starts from the stand-off point, without returning to rest.</li>
+              <li><strong>Orientation:</strong> the stylus points along the keyboard normal; its other axes follow the world's up direction, so the wrist does not spin between keys.</li>
+              <li><strong>Time scaling:</strong> straight-line position and single-axis rotation, both timed by the cubic $s(\tau) = 3\tau^2 - 2\tau^3$, so each phase starts and ends at rest.</li>
+            </ul>
           </div>
         </article>
 
@@ -262,7 +286,13 @@
           <span class="method-num">05</span>
           <h3 class="method-title">Estimation: locking a keyboard snapshot</h3>
           <div class="method-body">
-            <p>Once the arm moves, it blocks the front camera's view of the keyboard and detections become unreliable, so the arm controller only accepts camera estimates while every joint is within 0.01 rad of the rest pose, which keeps the arm out of the camera's view. Before typing, it collects 15 fresh frames (each less than 0.5 s old). A frame is an outlier if the centre of its key map lies more than 1 cm from the window's median; if at least 70% of frames agree, the median key positions and normal of the inliers become the locked snapshot (with a 10 s timeout). Camera packets that arrive while the arm moves are drained and ignored. The snapshot is stored in world coordinates and re-expressed in the arm's base frame at every step from the arm's current pose, so when the rover rocks on its suspension as the arm reaches, the target stays on the key instead of moving with the arm.</p>
+            <ul class="points">
+              <li><strong>Look only at rest:</strong> the moving arm blocks the front camera, so estimates are used only while every joint is within 0.01 rad of the rest pose, which is out of the camera's view.</li>
+              <li><strong>Window:</strong> 15 fresh frames, each less than 0.5 s old.</li>
+              <li><strong>Outliers:</strong> a frame whose key-map centre is more than 1 cm from the window's median is dropped; at least 70% must agree (10 s timeout).</li>
+              <li><strong>Lock:</strong> the inliers' median key positions and normal become the snapshot; packets that arrive while the arm moves are ignored.</li>
+              <li><strong>World frame:</strong> the snapshot is stored in world coordinates and re-expressed in the arm's base frame every step, so the rover's rocking does not drag the targets.</li>
+            </ul>
           </div>
         </article>
       </div>
